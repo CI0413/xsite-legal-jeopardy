@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>XSite Legal & Contracts — Jeopardy</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6f9; min-height: 100vh; color: #1a1a1a; }
+
+  /* TITLE SCREEN */
+  #title-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: #002664; padding: 32px 16px; text-align: center; }
+  #title-screen .logo-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  #title-screen .dsv-badge { background: #FF6E00; color: #fff; font-size: 22px; font-weight: 700; padding: 6px 16px; border-radius: 4px; letter-spacing: 1px; }
+  #title-screen .prog-label { color: #fff; font-size: 14px; opacity: 0.7; letter-spacing: 2px; text-transform: uppercase; }
+  #title-screen h1 { color: #FFD700; font-size: clamp(24px, 5vw, 42px); font-weight: 700; margin-bottom: 8px; letter-spacing: 1px; }
+  #title-screen h2 { color: #fff; font-size: clamp(14px, 2.5vw, 18px); font-weight: 400; opacity: 0.8; margin-bottom: 40px; }
+  #title-screen .start-card { background: #fff; border-radius: 12px; padding: 28px 28px 24px; width: min(420px, 100%); }
+  #title-screen .start-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: #002664; }
+  #title-screen .start-card p { font-size: 13px; color: #666; margin-bottom: 16px; }
+  #name-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .name-row { display: flex; gap: 8px; }
+  .name-row input { flex: 1; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; }
+  .name-row input:focus { border-color: #002664; }
+  .remove-btn { background: none; border: 1px solid #ddd; border-radius: 8px; padding: 6px 11px; cursor: pointer; font-size: 15px; color: #999; }
+  .remove-btn:hover { border-color: #999; color: #555; }
+  #add-btn { background: none; border: 1px dashed #ccc; border-radius: 8px; padding: 8px; width: 100%; font-size: 13px; color: #888; cursor: pointer; margin-bottom: 16px; }
+  #add-btn:hover { border-color: #999; color: #555; }
+  #start-btn { width: 100%; padding: 12px; background: #002664; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; letter-spacing: 0.5px; }
+  #start-btn:hover { background: #003DA6; }
+
+  /* GAME */
+  #game { display: none; min-height: 100vh; flex-direction: column; }
+  #game-header { background: #002664; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+  #game-header .dsv-badge-sm { background: #FF6E00; color: #fff; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 4px; }
+  #game-header .game-title { color: #fff; font-size: 13px; opacity: 0.8; }
+  #scoreboard { display: flex; gap: 6px; padding: 10px 12px; background: #001845; flex-wrap: wrap; }
+  .score-card { flex: 1; min-width: 80px; background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+  .score-name { font-size: 11px; color: rgba(255,255,255,0.6); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .score-pts { font-size: 20px; font-weight: 700; color: #FFD700; }
+  #board-wrap { padding: 10px; flex: 1; }
+  #board { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+  .cat-header { background: #002664; color: #fff; text-align: center; padding: 10px 6px; font-size: 11px; font-weight: 600; border-radius: 8px; min-height: 54px; display: flex; align-items: center; justify-content: center; line-height: 1.3; }
+  .cell { background: #1a56c4; color: #FFD700; font-size: clamp(16px, 3vw, 22px); font-weight: 700; text-align: center; padding: 14px 4px; border-radius: 8px; cursor: pointer; min-height: 60px; display: flex; align-items: center; justify-content: center; user-select: none; transition: background 0.15s, transform 0.1s; }
+  .cell:hover { background: #2266d4; transform: scale(1.03); }
+  .cell:active { transform: scale(0.97); }
+  .cell.used { background: #c8cdd6; color: transparent; cursor: default; transform: none; }
+
+  /* MODAL */
+  #modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,30,0.65); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+  #modal-bg.open { display: flex; }
+  #modal { background: #fff; border-radius: 14px; width: min(540px, 100%); padding: 26px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  #modal-cat { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: #FF6E00; margin-bottom: 4px; }
+  #modal-pts-badge { display: inline-block; background: #002664; color: #FFD700; font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 20px; margin-bottom: 14px; }
+  #modal-q { font-size: 16px; font-weight: 500; color: #1a1a1a; margin-bottom: 20px; line-height: 1.6; }
+  #answers { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .ans-btn { text-align: left; padding: 11px 16px; border-radius: 8px; border: 1.5px solid #e0e4ed; background: #fff; font-size: 14px; color: #1a1a1a; cursor: pointer; line-height: 1.4; transition: background 0.1s, border-color 0.1s; }
+  .ans-btn:hover { background: #f0f4ff; border-color: #aab8d8; }
+  .ans-btn.correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; pointer-events: none; font-weight: 600; }
+  .ans-btn.wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; pointer-events: none; }
+  .ans-btn.reveal { background: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; pointer-events: none; font-weight: 600; }
+  .ans-btn.locked { pointer-events: none; }
+  #award-section { display: none; background: #f8f9fc; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  #award-section p { font-size: 13px; font-weight: 600; color: #002664; margin-bottom: 10px; }
+  #award-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .award-btn { padding: 8px 16px; border-radius: 8px; border: 1.5px solid #002664; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: #002664; transition: all 0.15s; }
+  .award-btn:hover { background: #002664; color: #fff; }
+  .award-btn.awarded { background: #002664 !important; color: #FFD700 !important; border-color: #002664 !important; pointer-events: none; }
+  #feedback { font-size: 13px; min-height: 18px; margin-bottom: 14px; color: #555; }
+  #next-btn { width: 100%; padding: 12px; background: #002664; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  #next-btn:hover { background: #003DA6; }
+
+  /* DONE */
+  #done-screen { display: none; min-height: 100vh; background: #002664; align-items: center; justify-content: center; flex-direction: column; padding: 32px 16px; text-align: center; }
+  #done-screen h2 { color: #FFD700; font-size: 32px; font-weight: 700; margin-bottom: 6px; }
+  #done-screen p { color: rgba(255,255,255,0.7); font-size: 15px; margin-bottom: 28px; }
+  #final-scores { width: min(380px, 100%); margin-bottom: 28px; display: flex; flex-direction: column; gap: 8px; }
+  .final-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: rgba(255,255,255,0.08); border-radius: 10px; font-size: 15px; color: #fff; border: 1px solid rgba(255,255,255,0.1); }
+  .final-row.winner { background: rgba(255,215,0,0.15); border-color: #FFD700; color: #FFD700; font-weight: 700; font-size: 16px; }
+  #restart-btn { padding: 12px 32px; background: #FF6E00; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  #restart-btn:hover { background: #e05e00; }
+
+  @media (max-width: 480px) {
+    .cat-header { font-size: 9px; padding: 6px 3px; min-height: 44px; }
+    .cell { font-size: 14px; min-height: 48px; }
+    #board { gap: 4px; }
+    #board-wrap { padding: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen">
+  <div class="logo-bar">
+    <div class="dsv-badge">DSV</div>
+    <div class="prog-label">XSite Programme</div>
+  </div>
+  <h1>Legal &amp; Contracts</h1>
+  <h2>Section 1.5 — Knowledge Challenge</h2>
+  <div class="start-card">
+    <h3>Set up your teams</h3>
+    <p>Enter a name for each player or team, then start.</p>
+    <div id="name-list"></div>
+    <button id="add-btn">+ Add team</button>
+    <button id="start-btn">Start Game</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div id="game-header">
+    <div class="dsv-badge-sm">DSV</div>
+    <div class="game-title">XSite Legal &amp; Contracts — Knowledge Challenge</div>
+  </div>
+  <div id="scoreboard"></div>
+  <div id="board-wrap">
+    <div id="board"></div>
+  </div>
+</div>
+
+<!-- DONE -->
+<div id="done-screen">
+  <h2>Game Over!</h2>
+  <p>Final scores — Section 1.5 Legal &amp; Contracts</p>
+  <div id="final-scores"></div>
+  <button id="restart-btn">Play Again</button>
+</div>
+
+<!-- MODAL -->
+<div id="modal-bg">
+  <div id="modal">
+    <div id="modal-cat"></div>
+    <div id="modal-pts-badge"></div>
+    <div id="modal-q"></div>
+    <div id="answers"></div>
+    <div id="award-section">
+      <p>Award points to:</p>
+      <div id="award-btns"></div>
+    </div>
+    <div id="feedback"></div>
+    <button id="next-btn">Continue</button>
+  </div>
+</div>
+
+<script>
+const cats = ["Why Contracts Matter","Triage Matrix","High-Care Types","Toxic Clauses","Escalation & Compliance"];
+const questions = [
+  [
+    { q: "DSV must never engage in business where _____ does not measure up to the expected reward.", a: ["The service scope","The contract duration","The risk","The client size"], correct: 2, pts: 100 },
+    { q: "Contractual penalties for missing KPIs are described as what type of risk?", a: ["Insurable","Recoverable","Uninsurable","Regulatory"], correct: 2, pts: 200 },
+    { q: "What does an unreviewed contract create, according to the EBIT doctrine?", a: ["A Tier 2 finding","Hidden leaks that drain EBIT","A pause on operations","A group legal referral"], correct: 1, pts: 300 },
+    { q: "Under XSite Section 1.5, a non-conformance in contract understanding is classified at what tier?", a: ["Tier 3","Tier 2","Tier 1","Tier 4"], correct: 2, pts: 400 }
+  ],
+  [
+    { q: "A standard freight contract below EUR 1M with no toxic clauses falls into which triage category?", a: ["Stop & Escalate","Caution & Check","Go — Handle Locally","Mandatory Legal Review"], correct: 2, pts: 100 },
+    { q: "Which contract type triggers Stop & Escalate regardless of value?", a: ["Standard warehousing","LMS contracts","Domestic freight","Small supplier agreements"], correct: 1, pts: 200 },
+    { q: "Contracts with Benchmark, Most-Favoured, or Exclusivity wording fall into which triage tier?", a: ["Go Locally","Stop & Escalate","Caution & Check","No review needed"], correct: 2, pts: 300 },
+    { q: "When in doubt about a contract, what should you always do first?", a: ["Email a DSV Legal Counsel","Proceed with local review","Log a Contract Management request in ServiceNow","Wait for Group approval"], correct: 2, pts: 400 }
+  ],
+  [
+    { q: "Which high-care type involves manufacturing, assembly, or wiring activities?", a: ["Healthcare","IT & Cyber","LMS","Real Estate"], correct: 2, pts: 100 },
+    { q: "What is the financial threshold for real estate contracts requiring Group Legal review?", a: ["EUR 250K NPV or 3 years","EUR 500K NPV or 6 years","EUR 1M NPV or 5 years","EUR 10M NPV or 10 years"], correct: 1, pts: 200 },
+    { q: "Customer/supplier contracts above what annual value require mandatory Group Legal review?", a: ["EUR 1M","EUR 5M","EUR 10M","EUR 500K"], correct: 2, pts: 300 },
+    { q: "Local Managing Directors can approve cargo liability up to what maximum per event?", a: ["40 SDR/kg or EUR 50,000","40 SDR/kg or EUR 100,000","20 SDR/kg or EUR 200,000","50 SDR/kg or EUR 150,000"], correct: 1, pts: 400 }
+  ],
+  [
+    { q: "A clause forcing DSV to always give a customer the absolute lowest rate across all clients is called what?", a: ["Benchmark clause","Exclusivity clause","Most-Favoured Customer clause","Fixed Price clause"], correct: 2, pts: 100 },
+    { q: "A Benchmark clause means the supplier can force DSV to do what?", a: ["Accept their payment terms","Drop prices if a cheaper rate exists elsewhere","Sign a penalty clause","Audit DSV's financials"], correct: 1, pts: 200 },
+    { q: "Which toxic clause removes liability entirely by ignoring fault — even DSV negligence?", a: ["One-Way Indemnity","Contractual Penalties","Knock-for-Knock Liability","Termination for Convenience"], correct: 2, pts: 300 },
+    { q: "If a contract includes Termination for Convenience for the customer, what must DSV ensure?", a: ["A 90-day notice period","The same mirror right for DSV is explicit in the contract","Legal approval before signing","A cap on financial exposure"], correct: 1, pts: 400 }
+  ],
+  [
+    { q: "Where should all contract escalations be submitted — never by email?", a: ["SharePoint","Teams channel","ServiceNow Self-Service Portal","Regional Legal inbox"], correct: 2, pts: 100 },
+    { q: "What must contracts have if no formal signed contract exists yet?", a: ["An email confirmation from the customer","DSV Standard Terms & Conditions signed by the customer","A verbal agreement on record","A draft contract in SharePoint"], correct: 1, pts: 200 },
+    { q: "Where must contracts be stored under requirement 1.5.2?", a: ["Email or paper","SharePoint or Teams only","Any cloud drive","The site manager's local folder"], correct: 1, pts: 300 },
+    { q: "Bank guarantees issued by DSV must always contain what two mandatory elements?", a: ["Legal sign-off and audit trail","A maximum amount and a fixed expiration date","Finance approval and 30-day review","Company signature and DSV credit rating"], correct: 1, pts: 400 }
+  ]
+];
+
+let teams = [];
+let used = Array.from({length:5},()=>Array(4).fill(false));
+let activeCat, activeRow, activeAnswered, activePts;
+
+const nameList = document.getElementById('name-list');
+
+function addNameRow(val) {
+  const row = document.createElement('div');
+  row.className = 'name-row';
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.placeholder = 'Team name'; inp.value = val || '';
+  const rm = document.createElement('button');
+  rm.className = 'remove-btn'; rm.textContent = '×';
+  rm.addEventListener('click', () => { if (nameList.children.length > 1) row.remove(); });
+  row.appendChild(inp); row.appendChild(rm);
+  nameList.appendChild(row);
+}
+['Team 1','Team 2'].forEach(n => addNameRow(n));
+
+document.getElementById('add-btn').addEventListener('click', () => addNameRow(''));
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  const names = [...nameList.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+  if (!names.length) return;
+  teams = names.map(n => ({ name: n, score: 0 }));
+  used = Array.from({length:5},()=>Array(4).fill(false));
+  document.getElementById('title-screen').style.display = 'none';
+  const g = document.getElementById('game');
+  g.style.display = 'flex';
+  buildScoreboard(); buildBoard();
+});
+
+function buildScoreboard() {
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML = '';
+  teams.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'score-card';
+    card.innerHTML = '<div class="score-name">' + t.name + '</div><div class="score-pts" id="sp-' + i + '">$0</div>';
+    sb.appendChild(card);
+  });
+}
+
+function updateScoreboard() {
+  teams.forEach((t, i) => {
+    const el = document.getElementById('sp-' + i);
+    if (el) el.textContent = '$' + t.score.toLocaleString();
+  });
+}
+
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  cats.forEach(c => {
+    const h = document.createElement('div');
+    h.className = 'cat-header'; h.textContent = c;
+    board.appendChild(h);
+  });
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 5; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell' + (used[c][r] ? ' used' : '');
+      cell.textContent = used[c][r] ? '' : '$' + questions[c][r].pts;
+      if (!used[c][r]) cell.addEventListener('click', () => openQuestion(c, r));
+      board.appendChild(cell);
+    }
+  }
+}
+
+function openQuestion(cat, row) {
+  activeCat = cat; activeRow = row; activeAnswered = false;
+  activePts = questions[cat][row].pts;
+  const q = questions[cat][row];
+  document.getElementById('modal-cat').textContent = cats[cat];
+  document.getElementById('modal-pts-badge').textContent = '$' + q.pts;
+  document.getElementById('modal-q').textContent = q.q;
+  document.getElementById('answers').innerHTML = '';
+  document.getElementById('award-section').style.display = 'none';
+  document.getElementById('award-btns').innerHTML = '';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-btn').textContent = 'Continue';
+  q.a.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn'; btn.textContent = opt;
+    btn.addEventListener('click', () => answer(i, q));
+    document.getElementById('answers').appendChild(btn);
+  });
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function answer(idx, q) {
+  if (activeAnswered) return;
+  activeAnswered = true;
+  const btns = document.getElementById('answers').querySelectorAll('.ans-btn');
+  btns.forEach(b => b.classList.add('locked'));
+  if (idx === q.correct) {
+    btns[idx].classList.add('correct');
+    document.getElementById('feedback').textContent = 'Correct!';
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.correct].classList.add('reveal');
+    document.getElementById('feedback').textContent = 'Not quite — correct answer highlighted in green.';
+  }
+  showAwardButtons(q.pts);
+}
+
+function showAwardButtons(pts) {
+  document.getElementById('award-section').style.display = 'block';
+  const ab = document.getElementById('award-btns');
+  ab.innerHTML = '';
+  teams.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'award-btn';
+    btn.textContent = '+ ' + t.name;
+    btn.addEventListener('click', () => {
+      teams[i].score += pts;
+      updateScoreboard();
+      btn.classList.add('awarded');
+      btn.textContent = t.name + ' +$' + pts;
+      document.getElementById('feedback').textContent = '$' + pts + ' awarded to ' + t.name + '!';
+    });
+    ab.appendChild(btn);
+  });
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  used[activeCat][activeRow] = true;
+  document.getElementById('modal-bg').classList.remove('open');
+  buildBoard();
+  if (used.every(col => col.every(v => v))) showDone();
+});
+
+function showDone() {
+  document.getElementById('game').style.display = 'none';
+  const ds = document.getElementById('done-screen');
+  ds.style.display = 'flex';
+  const fs = document.getElementById('final-scores');
+  fs.innerHTML = '';
+  const sorted = [...teams].sort((a,b) => b.score - a.score);
+  const max = sorted[0].score;
+  sorted.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'final-row' + (t.score === max ? ' winner' : '');
+    row.innerHTML = '<span>' + (t.score === max ? '🏆 ' : '') + t.name + '</span><span>$' + t.score.toLocaleString() + '</span>';
+    fs.appendChild(row);
+  });
+}
+
+document.getElementById('restart-btn').addEventListener('click', () => {
+  teams.forEach(t => t.score = 0);
+  used = Array.from({length:5},()=>Array(4).fill(false));
+  document.getElementById('done-screen').style.display = 'none';
+  document.getElementById('game').style.display = 'flex';
+  buildScoreboard(); buildBoard();
+});
+</script>
+</body>
+</html>
